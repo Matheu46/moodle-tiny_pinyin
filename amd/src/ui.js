@@ -103,7 +103,7 @@ const searchHanziByPinyin = (query, contextid) => {
  * @param {Array<{hanzi: string, pinyin: string, hsk: number}>} candidates Matching entries.
  * @param {Function} onSelect Callback receiving the selected candidate.
  */
-const renderHanziSuggestions = (wrapper, listEl, candidates, onSelect) => {
+const renderHanziSuggestions = (wrapper, listEl, candidates, onSelect = null) => {
     if (!wrapper || !listEl) {
         return;
     }
@@ -132,7 +132,11 @@ const renderHanziSuggestions = (wrapper, listEl, candidates, onSelect) => {
         chip.appendChild(document.createTextNode(' '));
         chip.appendChild(pinyinSpan);
 
-        chip.addEventListener('click', () => onSelect(candidate));
+        chip.addEventListener('click', () => {
+            if (onSelect) {
+                onSelect(candidate);
+            }
+        });
         listEl.appendChild(chip);
     });
 
@@ -232,7 +236,7 @@ export const openPinyinModal = async(editor) => {
         const runReverseSearch = debounce(async() => {
             const query = pinyinInput.value.trim();
             if (!query || !dictAvailable || !contextId) {
-                renderHanziSuggestions(suggestionsWrapper, suggestionsList, [], () => {});
+                renderHanziSuggestions(suggestionsWrapper, suggestionsList, []);
                 return;
             }
             const currentSeq = ++searchSeq;
@@ -249,12 +253,12 @@ export const openPinyinModal = async(editor) => {
                         hanziInput.value = candidate.hanzi;
                         pinyinInput.value = candidate.pinyin;
                         refreshPreview();
-                        renderHanziSuggestions(suggestionsWrapper, suggestionsList, [], () => {});
+                        renderHanziSuggestions(suggestionsWrapper, suggestionsList, []);
                     }
                 );
             } catch (err) {
                 // Keep typing smooth even if a transient search error occurs.
-                renderHanziSuggestions(suggestionsWrapper, suggestionsList, [], () => {});
+                renderHanziSuggestions(suggestionsWrapper, suggestionsList, []);
             }
         }, 250);
 
