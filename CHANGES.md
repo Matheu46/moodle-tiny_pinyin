@@ -11,4 +11,4 @@ Initial public release for the Moodle Plugins Directory.
 - Added reverse Pinyin-to-Hanzi search (`tiny_pinyin_search`) with cached inverted index (`db/caches.php`), multi-word phrase composition fallback, and clickable Hanzi suggestion chips in the modal.
 - Added Word List Extractor modal (`tiny_pinyin/wordlist_modal`) to compile deduplicated `hanzi|pinyin` lines with one-click clipboard copy.
 - Added input length limits (100 chars) on AJAX endpoints and delimiter sanitization (`{`, `}`, `|`) on modal insert.
-- Added `tiny/pinyin:use` capability, Privacy API `null_provider`, English (`en`) and Brazilian Portuguese (`pt_br`) language packs, and GitHub Actions CI covering Moodle 4.5 and `main`.
+- Added `tiny/pinyin:use` capability, Privacy API `null_provider`, English (`en`) and GitHub Actions CI covering Moodle 4.5 and `main`.
