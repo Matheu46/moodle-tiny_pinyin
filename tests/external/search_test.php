@@ -51,6 +51,13 @@ final class search_test extends \advanced_testcase {
         );
         $this->assertSame([], $empty['candidates']);
 
+        // Oversized query (> 100 chars) should be rejected safely.
+        $oversized = external_api::clean_returnvalue(
+            search::execute_returns(),
+            search::execute(str_repeat('a', 101), $coursecontext->id)
+        );
+        $this->assertSame([], $oversized['candidates']);
+
         $result = external_api::clean_returnvalue(
             search::execute_returns(),
             search::execute('zhongguo', $coursecontext->id)

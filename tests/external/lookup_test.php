@@ -53,6 +53,14 @@ final class lookup_test extends \advanced_testcase {
         $this->assertFalse($empty['found']);
         $this->assertSame('', $empty['pinyin']);
 
+        // Oversized input (> 100 chars) should be rejected safely.
+        $oversized = external_api::clean_returnvalue(
+            lookup::execute_returns(),
+            lookup::execute(str_repeat('中', 101), $coursecontext->id)
+        );
+        $this->assertFalse($oversized['found']);
+        $this->assertSame('', $oversized['pinyin']);
+
         $result = external_api::clean_returnvalue(
             lookup::execute_returns(),
             lookup::execute('学习中文', $coursecontext->id)

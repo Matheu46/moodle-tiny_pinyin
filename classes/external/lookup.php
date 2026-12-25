@@ -38,6 +38,9 @@ use core_external\external_value;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class lookup extends external_api {
+    /** @var int Maximum allowed input length (in UTF-8 characters) to prevent excessive CPU usage. */
+    private const MAX_INPUT_LENGTH = 100;
+
     /**
      * Describe the parameters for execute().
      *
@@ -68,7 +71,11 @@ class lookup extends external_api {
         require_capability('tiny/pinyin:use', $context);
 
         $hanzi = trim($params['text']);
-        if ($hanzi === '' || !class_exists('\filter_pinyin\dictionary')) {
+        if (
+            $hanzi === '' ||
+            mb_strlen($hanzi, 'UTF-8') > self::MAX_INPUT_LENGTH ||
+            !class_exists('\filter_pinyin\dictionary')
+        ) {
             return [
                 'found' => false,
                 'pinyin' => '',

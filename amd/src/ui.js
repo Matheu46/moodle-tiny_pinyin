@@ -285,8 +285,8 @@ export const openPinyinModal = async(editor) => {
         };
 
         const handleSave = () => {
-            const hanzi = hanziInput.value.trim();
-            const rawReading = pinyinInput.value.trim();
+            const hanzi = hanziInput.value.replace(/[{}|]/g, '').trim();
+            const rawReading = pinyinInput.value.replace(/[{}|]/g, '').trim();
             if (!hanzi || !rawReading) {
                 const form = root.querySelector(SELECTORS.FORM);
                 form?.reportValidity();

@@ -39,6 +39,9 @@ use core_external\external_value;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class search extends external_api {
+    /** @var int Maximum allowed query length (in UTF-8 characters) to prevent excessive CPU usage. */
+    private const MAX_QUERY_LENGTH = 100;
+
     /** @var array<string, string> Map of tone-marked vowels to plain ASCII letters (ü -> v). */
     private const DIACRITIC_MAP = [
         'ā' => 'a', 'á' => 'a', 'ǎ' => 'a', 'à' => 'a',
@@ -92,6 +95,7 @@ class search extends external_api {
 
         if (
             $rawquery === '' ||
+            mb_strlen($rawquery, 'UTF-8') > self::MAX_QUERY_LENGTH ||
             !class_exists('\filter_pinyin\dictionary') ||
             !class_exists('\filter_pinyin\pinyin_converter')
         ) {
