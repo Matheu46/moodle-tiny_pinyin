@@ -71,6 +71,12 @@
         </div>
         <div class="form-text">{{#str}} pinyinhelp, tiny_pinyin {{/str}}</div>
         <div class="form-text text-warning d-none" data-region="suggest-feedback" role="status"></div>
+        {{#hasdictionary}}
+        <div class="tiny-pinyin-suggestions mt-2 d-none" data-region="hanzi-suggestions">
+            <div class="small text-muted mb-1">{{#str}} hanzisuggestions, tiny_pinyin {{/str}}</div>
+            <div class="d-flex flex-wrap gap-1" data-region="hanzi-suggestions-list" role="listbox"></div>
+        </div>
+        {{/hasdictionary}}
     </div>
 
     <div class="mb-2">

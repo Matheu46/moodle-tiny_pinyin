@@ -33,4 +33,12 @@ $functions = [
         'ajax' => true,
         'loginrequired' => true,
     ],
+    'tiny_pinyin_search' => [
+        'classname' => 'tiny_pinyin\external\search',
+        'methodname' => 'execute',
+        'description' => 'Search for Chinese characters matching a Pinyin query using the local filter_pinyin dictionary.',
+        'type' => 'read',
+        'ajax' => true,
+        'loginrequired' => true,
+    ],
 ];

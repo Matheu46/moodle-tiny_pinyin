@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'tiny_pinyin';
-$plugin->version   = 2026122500;
+$plugin->version   = 2026122501;
 $plugin->requires  = 2024100100; // Requires Moodle 4.5 or later.
 $plugin->maturity  = MATURITY_STABLE;
 $plugin->release   = 'v1.0.0';

@@ -31,6 +31,7 @@ $string['copied'] = 'Word list copied to clipboard.';
 $string['copy'] = 'Copy word list';
 $string['hanzilabel'] = 'Chinese characters (Hanzi)';
 $string['hanziplaceholder'] = 'e.g. 你好';
+$string['hanzisuggestions'] = 'Matching Hanzi suggestions (click to select)';
 $string['helplinktext'] = 'Chinese Pinyin';
 $string['insert'] = 'Insert Pinyin';
 $string['modaltitle'] = 'Chinese Pinyin annotation';

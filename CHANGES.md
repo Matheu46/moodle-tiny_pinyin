@@ -8,5 +8,6 @@ Initial public release for the Moodle Plugins Directory.
 - Added TinyMCE toolbar button, selection quickbar button, and Insert menu items for Chinese Pinyin authoring.
 - Added Insert/Edit Pinyin modal (`tiny_pinyin/modal`) with live tone-colored `<ruby>` preview, numbered-to-diacritic Pinyin conversion, and annotation removal.
 - Added AJAX dictionary lookup (`tiny_pinyin_lookup`) integrating with `filter_pinyin`'s offline HSK dictionary when installed.
+- Added reverse Pinyin-to-Hanzi search (`tiny_pinyin_search`) with cached inverted index (`db/caches.php`) and clickable Hanzi suggestion chips in the modal.
 - Added Word List Extractor modal (`tiny_pinyin/wordlist_modal`) to compile deduplicated `hanzi|pinyin` lines with one-click clipboard copy.
 - Added `tiny/pinyin:use` capability, Privacy API `null_provider`, English (`en`) and Brazilian Portuguese (`pt_br`) language packs, and GitHub Actions CI covering Moodle 4.5 and `main`.

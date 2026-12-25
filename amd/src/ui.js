@@ -26,6 +26,7 @@ import Modal from 'core/modal';
 import Notification from 'core/notification';
 import {getString} from 'core/str';
 import Templates from 'core/templates';
+import {debounce} from 'core/utils';
 
 import {component} from './common';
 import {getContextId, hasDictionary} from './options';
@@ -43,6 +44,8 @@ const SELECTORS = {
     WORDLIST: '[data-field="wordlist"]',
     PREVIEW: '[data-region="preview"]',
     SUGGEST_FEEDBACK: '[data-region="suggest-feedback"]',
+    HANZI_SUGGESTIONS: '[data-region="hanzi-suggestions"]',
+    HANZI_SUGGESTIONS_LIST: '[data-region="hanzi-suggestions-list"]',
     COPY_FEEDBACK: '[data-region="copy-feedback"]',
     CONVERT_BTN: '[data-action="convert"]',
     SUGGEST_BTN: '[data-action="suggest"]',
@@ -76,6 +79,64 @@ const lookupDictionary = (text, contextid) => {
         methodname: 'tiny_pinyin_lookup',
         args: {text, contextid},
     }])[0];
+};
+
+/**
+ * Search the server-side filter_pinyin dictionary for Hanzi matching a Pinyin query.
+ *
+ * @param {string} query Pinyin input (toneless, numbered, or diacritic).
+ * @param {number} contextid Moodle context ID.
+ * @returns {Promise<{candidates: Array<{hanzi: string, pinyin: string, hsk: number}>}>}
+ */
+const searchHanziByPinyin = (query, contextid) => {
+    return Ajax.call([{
+        methodname: 'tiny_pinyin_search',
+        args: {query, contextid, limit: 10},
+    }])[0];
+};
+
+/**
+ * Render clickable Hanzi suggestion chips inside the modal.
+ *
+ * @param {HTMLElement|null} wrapper Suggestions wrapper element.
+ * @param {HTMLElement|null} listEl Chip list container.
+ * @param {Array<{hanzi: string, pinyin: string, hsk: number}>} candidates Matching entries.
+ * @param {Function} onSelect Callback receiving the selected candidate.
+ */
+const renderHanziSuggestions = (wrapper, listEl, candidates, onSelect) => {
+    if (!wrapper || !listEl) {
+        return;
+    }
+    listEl.textContent = '';
+    if (!candidates || candidates.length === 0) {
+        wrapper.classList.add('d-none');
+        return;
+    }
+
+    candidates.forEach((candidate) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'btn btn-sm btn-outline-secondary tiny-pinyin-chip';
+        chip.setAttribute('role', 'option');
+        chip.setAttribute('aria-label', `${candidate.hanzi} (${candidate.pinyin})`);
+
+        const hanziSpan = document.createElement('span');
+        hanziSpan.className = 'tiny-pinyin-chip-hanzi';
+        hanziSpan.textContent = candidate.hanzi;
+
+        const pinyinSpan = document.createElement('span');
+        pinyinSpan.className = 'tiny-pinyin-chip-pinyin';
+        pinyinSpan.textContent = candidate.pinyin;
+
+        chip.appendChild(hanziSpan);
+        chip.appendChild(document.createTextNode(' '));
+        chip.appendChild(pinyinSpan);
+
+        chip.addEventListener('click', () => onSelect(candidate));
+        listEl.appendChild(chip);
+    });
+
+    wrapper.classList.remove('d-none');
 };
 
 /**
@@ -160,10 +221,42 @@ export const openPinyinModal = async(editor) => {
         const pinyinInput = root.querySelector(SELECTORS.PINYIN);
         const previewEl = root.querySelector(SELECTORS.PREVIEW);
         const feedbackEl = root.querySelector(SELECTORS.SUGGEST_FEEDBACK);
+        const suggestionsWrapper = root.querySelector(SELECTORS.HANZI_SUGGESTIONS);
+        const suggestionsList = root.querySelector(SELECTORS.HANZI_SUGGESTIONS_LIST);
+        let searchSeq = 0;
 
         const refreshPreview = () => {
             updatePreview(previewEl, hanziInput.value, pinyinInput.value, previewEmpty);
         };
+
+        const runReverseSearch = debounce(async() => {
+            const query = pinyinInput.value.trim();
+            if (!query || !dictAvailable || !contextId) {
+                renderHanziSuggestions(suggestionsWrapper, suggestionsList, [], () => {});
+                return;
+            }
+            const currentSeq = ++searchSeq;
+            try {
+                const res = await searchHanziByPinyin(query, contextId);
+                if (currentSeq !== searchSeq) {
+                    return;
+                }
+                renderHanziSuggestions(
+                    suggestionsWrapper,
+                    suggestionsList,
+                    res.candidates || [],
+                    (candidate) => {
+                        hanziInput.value = candidate.hanzi;
+                        pinyinInput.value = candidate.pinyin;
+                        refreshPreview();
+                        renderHanziSuggestions(suggestionsWrapper, suggestionsList, [], () => {});
+                    }
+                );
+            } catch (err) {
+                // Keep typing smooth even if a transient search error occurs.
+                renderHanziSuggestions(suggestionsWrapper, suggestionsList, [], () => {});
+            }
+        }, 250);
 
         const runSuggest = async(silent = false) => {
             const text = hanziInput.value.trim();
@@ -201,7 +294,12 @@ export const openPinyinModal = async(editor) => {
         };
 
         hanziInput.addEventListener('input', refreshPreview);
-        pinyinInput.addEventListener('input', refreshPreview);
+        pinyinInput.addEventListener('input', () => {
+            refreshPreview();
+            if (dictAvailable) {
+                runReverseSearch();
+            }
+        });
 
         root.querySelector(SELECTORS.CONVERT_BTN)?.addEventListener('click', () => {
             pinyinInput.value = convertReadingToToneMarks(pinyinInput.value);

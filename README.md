@@ -8,6 +8,7 @@ A Moodle TinyMCE editor plugin for authoring, previewing, and managing Chinese P
 - **Live Tone-Colored `<ruby>` Preview**: Preview how characters and Pinyin tones will render in real time as you type.
 - **Numbered-to-Tone-Mark Converter**: Type numbered Pinyin (`ni3 hao3`, `lv4`, `ma5`, `zhong1guo2`) and convert to proper Hanyu Pinyin tone marks (`nǐ hǎo`, `lǜ`, `ma`, `zhōng guó`) with one click or automatically on insert.
 - **Offline Dictionary Auto-Suggestion**: When [filter_pinyin](https://github.com/Matheu46/moodle-filter_pinyin) is installed, automatically suggests Pinyin readings for Simplified and Traditional Chinese selections using its bundled 18,091-entry HSK dictionary.
+- **Reverse Pinyin → Hanzi Lookup**: Type toneless, numbered, or tone-marked Pinyin (`zhongguo`, `shi4`, `nǐ hǎo`) in the modal to browse clickable Hanzi suggestions sorted by HSK level — ideal for learners or classrooms without a Chinese IME installed.
 - **Word List Extractor**: Extracts all inline `{汉字|pinyin}` annotations from the editor into a deduplicated `汉字|pinyin` list with one-click copy, ready to paste into your course, activity, or site `filter_pinyin` word list.
 - **Privacy-Friendly**: Implements Moodle's `null_provider` — stores no personal data.
 

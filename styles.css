@@ -37,3 +37,19 @@
 .tiny-pinyin-tone-5 {
     color: var(--filter-pinyin-tone-5, #52525b);
 }
+
+.tiny-pinyin-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+}
+
+.tiny-pinyin-chip-hanzi {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.tiny-pinyin-chip-pinyin {
+    font-size: 0.78rem;
+    opacity: 0.85;
+}
