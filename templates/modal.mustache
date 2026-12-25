@@ -1,0 +1,82 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template tiny_pinyin/modal
+
+    Modal form body for inserting or editing Chinese Pinyin annotations.
+
+    Example context (json):
+    {
+        "uniqid": "abc123",
+        "hanzi": "你好",
+        "pinyin": "nǐ hǎo",
+        "hasdictionary": true,
+        "isedit": false
+    }
+}}
+<form class="tiny-pinyin-form" data-region="tiny-pinyin-form">
+    <div class="mb-3">
+        <label for="tiny-pinyin-hanzi-{{uniqid}}" class="form-label">
+            {{#str}} hanzilabel, tiny_pinyin {{/str}}
+        </label>
+        <input
+            type="text"
+            class="form-control"
+            id="tiny-pinyin-hanzi-{{uniqid}}"
+            data-field="hanzi"
+            value="{{hanzi}}"
+            placeholder="{{#str}} hanziplaceholder, tiny_pinyin {{/str}}"
+            autocomplete="off"
+            required
+        >
+    </div>
+
+    <div class="mb-3">
+        <label for="tiny-pinyin-reading-{{uniqid}}" class="form-label">
+            {{#str}} pinyinlabel, tiny_pinyin {{/str}}
+        </label>
+        <div class="input-group">
+            <input
+                type="text"
+                class="form-control"
+                id="tiny-pinyin-reading-{{uniqid}}"
+                data-field="pinyin"
+                value="{{pinyin}}"
+                placeholder="{{#str}} pinyinplaceholder, tiny_pinyin {{/str}}"
+                autocomplete="off"
+                required
+            >
+            <button type="button" class="btn btn-outline-secondary" data-action="convert">
+                {{#str}} convert, tiny_pinyin {{/str}}
+            </button>
+            {{#hasdictionary}}
+            <button type="button" class="btn btn-outline-secondary" data-action="suggest">
+                {{#str}} suggest, tiny_pinyin {{/str}}
+            </button>
+            {{/hasdictionary}}
+        </div>
+        <div class="form-text">{{#str}} pinyinhelp, tiny_pinyin {{/str}}</div>
+        <div class="form-text text-warning d-none" data-region="suggest-feedback" role="status"></div>
+    </div>
+
+    <div class="mb-2">
+        <div class="form-label">{{#str}} previewlabel, tiny_pinyin {{/str}}</div>
+        <div class="tiny-pinyin-preview border rounded p-3 text-center" data-region="preview" aria-live="polite">
+            <span class="text-muted small">{{#str}} previewempty, tiny_pinyin {{/str}}</span>
+        </div>
+    </div>
+</form>

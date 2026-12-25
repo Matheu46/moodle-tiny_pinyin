@@ -1,0 +1,32 @@
+{
+    "name": "matheu46/moodle-tiny_pinyin",
+    "description": "Moodle TinyMCE editor plugin for authoring, previewing, and extracting Chinese Pinyin annotations as a companion to filter_pinyin.",
+    "type": "moodle-tiny",
+    "license": "GPL-3.0-or-later",
+    "homepage": "https://github.com/Matheu46/moodle-tiny_pinyin",
+    "keywords": [
+        "moodle",
+        "moodle-tiny",
+        "tinymce",
+        "chinese",
+        "pinyin",
+        "ruby",
+        "mandarin"
+    ],
+    "authors": [
+        {
+            "name": "Matheus Mathias",
+            "homepage": "https://github.com/Matheu46"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/Matheu46/moodle-tiny_pinyin/issues",
+        "source": "https://github.com/Matheu46/moodle-tiny_pinyin"
+    },
+    "require": {
+        "composer/installers": "^1.0 || ^2.0"
+    },
+    "extra": {
+        "installer-name": "pinyin"
+    }
+}

@@ -1,0 +1,39 @@
+/* Preview styles for tiny_pinyin modal dialogs. */
+
+.tiny-pinyin-preview {
+    min-height: 4rem;
+    font-size: 1.5rem;
+    line-height: 2.2;
+}
+
+.tiny-pinyin-preview ruby {
+    ruby-align: center;
+    ruby-position: over;
+}
+
+.tiny-pinyin-preview rt {
+    font-size: 0.6em;
+    font-weight: 500;
+    line-height: 1.1;
+    padding: 0 0.1em;
+}
+
+.tiny-pinyin-tone-1 {
+    color: var(--filter-pinyin-tone-1, #c62828);
+}
+
+.tiny-pinyin-tone-2 {
+    color: var(--filter-pinyin-tone-2, #b45309);
+}
+
+.tiny-pinyin-tone-3 {
+    color: var(--filter-pinyin-tone-3, #15803d);
+}
+
+.tiny-pinyin-tone-4 {
+    color: var(--filter-pinyin-tone-4, #1d4ed8);
+}
+
+.tiny-pinyin-tone-5 {
+    color: var(--filter-pinyin-tone-5, #52525b);
+}
