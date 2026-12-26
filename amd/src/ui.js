@@ -287,9 +287,12 @@ export const openPinyinModal = async(editor) => {
                 if (currentSeq !== lookupSeq) {
                     return;
                 }
-                const readings = (res.readings && res.readings.length > 0)
-                    ? res.readings
-                    : (res.found && res.pinyin ? [res.pinyin] : []);
+                let readings = [];
+                if (res.readings && res.readings.length > 0) {
+                    readings = res.readings;
+                } else if (res.found && res.pinyin) {
+                    readings = [res.pinyin];
+                }
                 if (readings.length > 0) {
                     renderPinyinSuggestions(
                         pinyinSuggestionsWrapper,
@@ -400,6 +403,7 @@ export const openPinyinModal = async(editor) => {
                             applyPinyinSelection
                         );
                     }
+                    return res;
                 })
                 .catch(() => {
                     // Ignore initial auto-fill errors silently.
