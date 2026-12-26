@@ -1,5 +1,12 @@
 # Moodle plugin: tiny_pinyin
 
+## v1.1.0 (2026-12-26)
+
+### UX & Dictionary Improvements
+- Simplified the modal interface by removing the **Suggest from dictionary** button and displaying clickable Pinyin suggestion chips directly below the Hanzi input (matching the Hanzi suggestion chips below Pinyin).
+- Added support for multiple heteronym readings in `tiny_pinyin_lookup` (`readings` field) so characters like `说`, `行`, `重`, `得`, and `着` display all available readings with the primary `kMandarin` reading first.
+- Indexed alternate heteronym readings in `tiny_pinyin_search` (e.g., `shui4` → `说`, `hang2` → `行`) and bumped cache key from `index_v1` to `index_v2`.
+
 ## v1.0.0 (2026-12-25)
 
 Initial public release.
