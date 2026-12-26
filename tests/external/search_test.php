@@ -98,5 +98,12 @@ final class search_test extends \advanced_testcase {
             search::execute('ni3 hao3', $coursecontext->id)
         );
         $this->assertContains('你好', array_column($nihaotoned['candidates'], 'hanzi'));
+
+        // Alternate heteronym readings are also indexed (e.g. "shui4" -> "说").
+        $alt = external_api::clean_returnvalue(
+            search::execute_returns(),
+            search::execute('shui4', $coursecontext->id)
+        );
+        $this->assertContains('说', array_column($alt['candidates'], 'hanzi'));
     }
 }

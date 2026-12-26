@@ -69,6 +69,15 @@ final class lookup_test extends \advanced_testcase {
         if (class_exists('\filter_pinyin\dictionary')) {
             $this->assertTrue($result['found']);
             $this->assertStringContainsString('xué', $result['pinyin']);
+
+            // Heteronym lookup returns primary reading first followed by alternate readings.
+            $heteronym = external_api::clean_returnvalue(
+                lookup::execute_returns(),
+                lookup::execute('说', $coursecontext->id)
+            );
+            $this->assertTrue($heteronym['found']);
+            $this->assertSame('shuō', $heteronym['pinyin']);
+            $this->assertSame(['shuō', 'shuì'], $heteronym['readings']);
         } else {
             $this->assertFalse($result['found']);
         }

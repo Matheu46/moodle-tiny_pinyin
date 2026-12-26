@@ -392,7 +392,7 @@ class search extends external_api {
      */
     private static function get_inverted_index(): array {
         $cache = \cache::make('tiny_pinyin', 'pinyinindex');
-        $cached = $cache->get('index_v1');
+        $cached = $cache->get('index_v2');
         if (is_array($cached)) {
             return $cached;
         }
@@ -404,10 +404,19 @@ class search extends external_api {
             $reading = $meta[0];
             $level = (int) $meta[1];
             $key = self::normalize_toneless($reading);
-            if ($key === '') {
-                continue;
+            if ($key !== '') {
+                $index[$key][] = [$hanzi, $reading, $level];
             }
-            $index[$key][] = [$hanzi, $reading, $level];
+
+            // Also index alternate heteronym readings so reverse search finds them (e.g. "shui4" -> "说").
+            if (!empty($meta[2]) && is_array($meta[2])) {
+                foreach ($meta[2] as $altreading) {
+                    $altkey = self::normalize_toneless($altreading);
+                    if ($altkey !== '') {
+                        $index[$altkey][] = [$hanzi, $altreading, $level + 1];
+                    }
+                }
+            }
         }
 
         // Sort each bucket by HSK level ascending (most common learner words first).
@@ -421,7 +430,7 @@ class search extends external_api {
         }
         unset($bucket);
 
-        $cache->set('index_v1', $index);
+        $cache->set('index_v2', $index);
         return $index;
     }
 }

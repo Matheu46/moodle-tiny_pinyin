@@ -144,36 +144,38 @@ const renderHanziSuggestions = (wrapper, listEl, candidates, onSelect = null) =>
 };
 
 /**
- * Render a clickable Pinyin suggestion chip below the Hanzi input.
+ * Render clickable Pinyin suggestion chips below the Hanzi input.
  *
  * @param {HTMLElement|null} wrapper Suggestions wrapper element.
  * @param {HTMLElement|null} listEl Chip list container.
- * @param {string} pinyin Suggested Pinyin reading (empty string hides the container).
+ * @param {string[]} readings Suggested Pinyin readings (empty array hides the container).
  * @param {Function|null} onSelect Callback receiving the selected Pinyin.
  */
-const renderPinyinSuggestion = (wrapper, listEl, pinyin, onSelect = null) => {
+const renderPinyinSuggestions = (wrapper, listEl, readings, onSelect = null) => {
     if (!wrapper || !listEl) {
         return;
     }
     listEl.textContent = '';
-    if (!pinyin) {
+    if (!readings || readings.length === 0) {
         wrapper.classList.add('d-none');
         return;
     }
 
-    const chip = document.createElement('button');
-    chip.type = 'button';
-    chip.className = 'btn btn-sm btn-outline-secondary tiny-pinyin-chip';
-    chip.setAttribute('role', 'option');
-    chip.setAttribute('aria-label', pinyin);
-    chip.textContent = pinyin;
-    chip.addEventListener('click', () => {
-        if (onSelect) {
-            onSelect(pinyin);
-        }
+    readings.forEach((reading) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'btn btn-sm btn-outline-secondary tiny-pinyin-chip';
+        chip.setAttribute('role', 'option');
+        chip.setAttribute('aria-label', reading);
+        chip.textContent = reading;
+        chip.addEventListener('click', () => {
+            if (onSelect) {
+                onSelect(reading);
+            }
+        });
+        listEl.appendChild(chip);
     });
 
-    listEl.appendChild(chip);
     wrapper.classList.remove('d-none');
 };
 
@@ -268,10 +270,15 @@ export const openPinyinModal = async(editor) => {
             updatePreview(previewEl, hanziInput.value, pinyinInput.value, previewEmpty);
         };
 
+        const applyPinyinSelection = (selectedPinyin) => {
+            pinyinInput.value = selectedPinyin;
+            refreshPreview();
+        };
+
         const runPinyinLookup = debounce(async() => {
             const text = hanziInput.value.trim();
             if (!text || !dictAvailable || !contextId) {
-                renderPinyinSuggestion(pinyinSuggestionsWrapper, pinyinSuggestionsList, '');
+                renderPinyinSuggestions(pinyinSuggestionsWrapper, pinyinSuggestionsList, []);
                 return;
             }
             const currentSeq = ++lookupSeq;
@@ -280,22 +287,21 @@ export const openPinyinModal = async(editor) => {
                 if (currentSeq !== lookupSeq) {
                     return;
                 }
-                if (res.found && res.pinyin && res.pinyin !== pinyinInput.value.trim()) {
-                    renderPinyinSuggestion(
+                const readings = (res.readings && res.readings.length > 0)
+                    ? res.readings
+                    : (res.found && res.pinyin ? [res.pinyin] : []);
+                if (readings.length > 0) {
+                    renderPinyinSuggestions(
                         pinyinSuggestionsWrapper,
                         pinyinSuggestionsList,
-                        res.pinyin,
-                        (selectedPinyin) => {
-                            pinyinInput.value = selectedPinyin;
-                            refreshPreview();
-                            renderPinyinSuggestion(pinyinSuggestionsWrapper, pinyinSuggestionsList, '');
-                        }
+                        readings,
+                        applyPinyinSelection
                     );
                 } else {
-                    renderPinyinSuggestion(pinyinSuggestionsWrapper, pinyinSuggestionsList, '');
+                    renderPinyinSuggestions(pinyinSuggestionsWrapper, pinyinSuggestionsList, []);
                 }
             } catch (err) {
-                renderPinyinSuggestion(pinyinSuggestionsWrapper, pinyinSuggestionsList, '');
+                renderPinyinSuggestions(pinyinSuggestionsWrapper, pinyinSuggestionsList, []);
             }
         }, 250);
 
@@ -378,13 +384,21 @@ export const openPinyinModal = async(editor) => {
 
         refreshPreview();
 
-        // Auto-fill Pinyin when opening the modal with selected Chinese text and no existing reading.
+        // Auto-fill Pinyin when opening the modal with selected Chinese text and show alternate readings if any.
         if (!parsed.isEdit && parsed.hanzi && !parsed.pinyin && dictAvailable && contextId) {
             lookupDictionary(parsed.hanzi, contextId)
                 .then((res) => {
                     if (res.found && res.pinyin && !pinyinInput.value.trim()) {
                         pinyinInput.value = res.pinyin;
                         refreshPreview();
+                    }
+                    if (res.readings && res.readings.length > 1) {
+                        renderPinyinSuggestions(
+                            pinyinSuggestionsWrapper,
+                            pinyinSuggestionsList,
+                            res.readings,
+                            applyPinyinSelection
+                        );
                     }
                 })
                 .catch(() => {

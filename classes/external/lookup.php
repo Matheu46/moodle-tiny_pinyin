@@ -27,6 +27,7 @@ namespace tiny_pinyin\external;
 use context;
 use core_external\external_api;
 use core_external\external_function_parameters;
+use core_external\external_multiple_structure;
 use core_external\external_single_structure;
 use core_external\external_value;
 
@@ -79,6 +80,7 @@ class lookup extends external_api {
             return [
                 'found' => false,
                 'pinyin' => '',
+                'readings' => [],
             ];
         }
 
@@ -90,14 +92,19 @@ class lookup extends external_api {
             return [
                 'found' => false,
                 'pinyin' => '',
+                'readings' => [],
             ];
         }
 
-        // Exact match fast path.
+        // Exact match fast path (returns primary reading plus any alternate heteronym readings).
         if (isset($entries[$hanzi])) {
+            $primary = $entries[$hanzi][0];
+            $alts = $entries[$hanzi][2] ?? [];
+            $readings = array_values(array_merge([$primary], is_array($alts) ? $alts : []));
             return [
                 'found' => true,
-                'pinyin' => $entries[$hanzi][0],
+                'pinyin' => $primary,
+                'readings' => $readings,
             ];
         }
 
@@ -107,6 +114,7 @@ class lookup extends external_api {
             return [
                 'found' => false,
                 'pinyin' => '',
+                'readings' => [],
             ];
         }
 
@@ -135,9 +143,11 @@ class lookup extends external_api {
             }
         }
 
+        $joined = implode(' ', $parts);
         return [
             'found' => $foundany,
-            'pinyin' => implode(' ', $parts),
+            'pinyin' => $joined,
+            'readings' => $foundany ? [$joined] : [],
         ];
     }
 
@@ -149,7 +159,11 @@ class lookup extends external_api {
     public static function execute_returns(): external_single_structure {
         return new external_single_structure([
             'found' => new external_value(PARAM_BOOL, 'Whether a Pinyin reading was found'),
-            'pinyin' => new external_value(PARAM_TEXT, 'Suggested Pinyin reading'),
+            'pinyin' => new external_value(PARAM_TEXT, 'Primary suggested Pinyin reading'),
+            'readings' => new external_multiple_structure(
+                new external_value(PARAM_TEXT, 'Pinyin reading candidate'),
+                'All suggested Pinyin readings (primary first, followed by heteronym alternates)'
+            ),
         ]);
     }
 }
