@@ -43,12 +43,12 @@ const SELECTORS = {
     PINYIN: '[data-field="pinyin"]',
     WORDLIST: '[data-field="wordlist"]',
     PREVIEW: '[data-region="preview"]',
-    SUGGEST_FEEDBACK: '[data-region="suggest-feedback"]',
+    PINYIN_SUGGESTIONS: '[data-region="pinyin-suggestions"]',
+    PINYIN_SUGGESTIONS_LIST: '[data-region="pinyin-suggestions-list"]',
     HANZI_SUGGESTIONS: '[data-region="hanzi-suggestions"]',
     HANZI_SUGGESTIONS_LIST: '[data-region="hanzi-suggestions-list"]',
     COPY_FEEDBACK: '[data-region="copy-feedback"]',
     CONVERT_BTN: '[data-action="convert"]',
-    SUGGEST_BTN: '[data-action="suggest"]',
     SAVE_BTN: '[data-action="save"]',
     REMOVE_BTN: '[data-action="remove"]',
     CANCEL_BTN: '[data-action="cancel"]',
@@ -144,6 +144,40 @@ const renderHanziSuggestions = (wrapper, listEl, candidates, onSelect = null) =>
 };
 
 /**
+ * Render a clickable Pinyin suggestion chip below the Hanzi input.
+ *
+ * @param {HTMLElement|null} wrapper Suggestions wrapper element.
+ * @param {HTMLElement|null} listEl Chip list container.
+ * @param {string} pinyin Suggested Pinyin reading (empty string hides the container).
+ * @param {Function|null} onSelect Callback receiving the selected Pinyin.
+ */
+const renderPinyinSuggestion = (wrapper, listEl, pinyin, onSelect = null) => {
+    if (!wrapper || !listEl) {
+        return;
+    }
+    listEl.textContent = '';
+    if (!pinyin) {
+        wrapper.classList.add('d-none');
+        return;
+    }
+
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'btn btn-sm btn-outline-secondary tiny-pinyin-chip';
+    chip.setAttribute('role', 'option');
+    chip.setAttribute('aria-label', pinyin);
+    chip.textContent = pinyin;
+    chip.addEventListener('click', () => {
+        if (onSelect) {
+            onSelect(pinyin);
+        }
+    });
+
+    listEl.appendChild(chip);
+    wrapper.classList.remove('d-none');
+};
+
+/**
  * Render the live ruby preview inside the modal.
  *
  * @param {HTMLElement} previewEl Preview container element.
@@ -198,7 +232,7 @@ export const openPinyinModal = async(editor) => {
         const dictAvailable = hasDictionary(editor);
         const contextId = getContextId(editor);
 
-        const [title, body, footer, previewEmpty, suggestNotFound] = await Promise.all([
+        const [title, body, footer, previewEmpty] = await Promise.all([
             getString('modaltitle', component),
             Templates.render(`${component}/modal`, {
                 hanzi: parsed.hanzi,
@@ -208,7 +242,6 @@ export const openPinyinModal = async(editor) => {
             }),
             buildInsertFooter(parsed.isEdit),
             getString('previewempty', component),
-            getString('suggestnotfound', component),
         ]);
 
         const modal = await Modal.create({
@@ -224,14 +257,47 @@ export const openPinyinModal = async(editor) => {
         const hanziInput = root.querySelector(SELECTORS.HANZI);
         const pinyinInput = root.querySelector(SELECTORS.PINYIN);
         const previewEl = root.querySelector(SELECTORS.PREVIEW);
-        const feedbackEl = root.querySelector(SELECTORS.SUGGEST_FEEDBACK);
+        const pinyinSuggestionsWrapper = root.querySelector(SELECTORS.PINYIN_SUGGESTIONS);
+        const pinyinSuggestionsList = root.querySelector(SELECTORS.PINYIN_SUGGESTIONS_LIST);
         const suggestionsWrapper = root.querySelector(SELECTORS.HANZI_SUGGESTIONS);
         const suggestionsList = root.querySelector(SELECTORS.HANZI_SUGGESTIONS_LIST);
+        let lookupSeq = 0;
         let searchSeq = 0;
 
         const refreshPreview = () => {
             updatePreview(previewEl, hanziInput.value, pinyinInput.value, previewEmpty);
         };
+
+        const runPinyinLookup = debounce(async() => {
+            const text = hanziInput.value.trim();
+            if (!text || !dictAvailable || !contextId) {
+                renderPinyinSuggestion(pinyinSuggestionsWrapper, pinyinSuggestionsList, '');
+                return;
+            }
+            const currentSeq = ++lookupSeq;
+            try {
+                const res = await lookupDictionary(text, contextId);
+                if (currentSeq !== lookupSeq) {
+                    return;
+                }
+                if (res.found && res.pinyin && res.pinyin !== pinyinInput.value.trim()) {
+                    renderPinyinSuggestion(
+                        pinyinSuggestionsWrapper,
+                        pinyinSuggestionsList,
+                        res.pinyin,
+                        (selectedPinyin) => {
+                            pinyinInput.value = selectedPinyin;
+                            refreshPreview();
+                            renderPinyinSuggestion(pinyinSuggestionsWrapper, pinyinSuggestionsList, '');
+                        }
+                    );
+                } else {
+                    renderPinyinSuggestion(pinyinSuggestionsWrapper, pinyinSuggestionsList, '');
+                }
+            } catch (err) {
+                renderPinyinSuggestion(pinyinSuggestionsWrapper, pinyinSuggestionsList, '');
+            }
+        }, 250);
 
         const runReverseSearch = debounce(async() => {
             const query = pinyinInput.value.trim();
@@ -262,28 +328,6 @@ export const openPinyinModal = async(editor) => {
             }
         }, 250);
 
-        const runSuggest = async(silent = false) => {
-            const text = hanziInput.value.trim();
-            if (!text || !dictAvailable || !contextId) {
-                return;
-            }
-            feedbackEl.classList.add('d-none');
-            try {
-                const res = await lookupDictionary(text, contextId);
-                if (res.found && res.pinyin) {
-                    pinyinInput.value = res.pinyin;
-                    refreshPreview();
-                } else if (!silent) {
-                    feedbackEl.textContent = suggestNotFound;
-                    feedbackEl.classList.remove('d-none');
-                }
-            } catch (err) {
-                if (!silent) {
-                    Notification.exception(err);
-                }
-            }
-        };
-
         const handleSave = () => {
             const hanzi = hanziInput.value.replace(/[{}|]/g, '').trim();
             const rawReading = pinyinInput.value.replace(/[{}|]/g, '').trim();
@@ -297,7 +341,12 @@ export const openPinyinModal = async(editor) => {
             modal.destroy();
         };
 
-        hanziInput.addEventListener('input', refreshPreview);
+        hanziInput.addEventListener('input', () => {
+            refreshPreview();
+            if (dictAvailable) {
+                runPinyinLookup();
+            }
+        });
         pinyinInput.addEventListener('input', () => {
             refreshPreview();
             if (dictAvailable) {
@@ -308,10 +357,6 @@ export const openPinyinModal = async(editor) => {
         root.querySelector(SELECTORS.CONVERT_BTN)?.addEventListener('click', () => {
             pinyinInput.value = convertReadingToToneMarks(pinyinInput.value);
             refreshPreview();
-        });
-
-        root.querySelector(SELECTORS.SUGGEST_BTN)?.addEventListener('click', () => {
-            runSuggest(false);
         });
 
         root.querySelector(SELECTORS.SAVE_BTN)?.addEventListener('click', handleSave);
@@ -333,9 +378,18 @@ export const openPinyinModal = async(editor) => {
 
         refreshPreview();
 
-        // Auto-suggest Pinyin if the user selected Chinese characters without an existing reading.
-        if (!parsed.isEdit && parsed.hanzi && !parsed.pinyin && dictAvailable) {
-            runSuggest(true);
+        // Auto-fill Pinyin when opening the modal with selected Chinese text and no existing reading.
+        if (!parsed.isEdit && parsed.hanzi && !parsed.pinyin && dictAvailable && contextId) {
+            lookupDictionary(parsed.hanzi, contextId)
+                .then((res) => {
+                    if (res.found && res.pinyin && !pinyinInput.value.trim()) {
+                        pinyinInput.value = res.pinyin;
+                        refreshPreview();
+                    }
+                })
+                .catch(() => {
+                    // Ignore initial auto-fill errors silently.
+                });
         }
     } catch (error) {
         Notification.exception(error);

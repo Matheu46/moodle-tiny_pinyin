@@ -2,7 +2,7 @@
 
 ## v1.0.0 (2026-12-25)
 
-Initial public release for the Moodle Plugins Directory.
+Initial public release.
 
 ### Features
 - Added TinyMCE toolbar button, selection quickbar button, and Insert menu items for Chinese Pinyin authoring.
